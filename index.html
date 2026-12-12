@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1119">
+<meta name="color-scheme" content="dark">
+<title>Rift Academy — أكاديمية الشق</title>
+<style>
+:root{
+  --bg:#0d1119; --panel:#151b27; --panel2:#1b2333; --ink:#e9eef7; --muted:#93a0b8;
+  --line:#28313f; --gold:#f0b429; --blue:#4ea1ff; --red:#ef4444; --green:#22c55e;
+  --radius:16px; --shadow:0 10px 34px rgba(0,0,0,.45); --tabbar-h:74px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;padding-top:env(safe-area-inset-top,0)}
+body{
+  margin:0;min-height:100vh;color:var(--ink);
+  font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(circle at 12% 0%, #1b2743 0, transparent 34rem),
+    radial-gradient(circle at 100% 100%, #2a2118 0, transparent 30rem),
+    var(--bg);
+}
+button{font:inherit;cursor:pointer;transition:transform .12s,background .15s,color .15s,border-color .15s}
+button:active{transform:scale(.97)}
+button:disabled{cursor:default;transform:none}
+
+.app{width:min(100%,680px);margin-inline:auto;padding:14px 14px calc(var(--tabbar-h) + 30px + env(safe-area-inset-bottom,0))}
+
+/* header */
+.app-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:8px 16px}
+.brand{display:flex;align-items:center;gap:10px;flex:1 1 170px;min-inline-size:0}
+.brand-logo{display:grid;place-items:center;inline-size:40px;block-size:40px;flex:0 0 auto;filter:drop-shadow(0 6px 12px rgba(240,180,41,.28))}
+.brand-logo svg{display:block;inline-size:100%;block-size:100%}
+.brand>div:last-child{min-inline-size:0}
+h1{font-size:1.06rem;line-height:1.2;margin:0;overflow-wrap:anywhere}
+.subtitle{font-size:.72rem;color:var(--muted);margin-top:2px}
+.hdr-btns{display:flex;gap:6px;flex:0 0 auto}
+.icon-btn{min-height:38px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:0 13px;font-weight:700;font-size:.8rem;white-space:nowrap}
+
+/* views */
+.view{display:none}
+.view.active{display:block;animation:fade .22s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:15px;margin-bottom:12px}
+h2.hero-t{margin:0 0 2px;font-size:1.4rem}
+.hero p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.6}
+.sec{margin:0 0 10px;font-size:.98rem}
+.muted{color:var(--muted);font-size:.88rem;line-height:1.6;margin:0 0 12px}
+
+.primary{min-height:46px;border:0;border-radius:12px;background:linear-gradient(135deg,#f0b429,#e08a1e);color:#1a1206;padding-inline:16px;font-weight:800;box-shadow:0 6px 18px rgba(240,180,41,.22)}
+.primary.big{width:100%;margin-top:12px;min-height:52px;font-size:1rem}
+.ghost{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;min-height:46px;padding-inline:16px;font-weight:700}
+.row2{display:flex;gap:8px}
+.row2>*{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);font-weight:700}
+.row2 .primary{flex:1;background:linear-gradient(135deg,#f0b429,#e08a1e);color:#1a1206;border-color:transparent}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{padding:12px;border-radius:13px;background:var(--panel2);border:1px solid var(--line)}
+.stat b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums;color:var(--gold)}
+.stat span{font-size:.76rem;color:var(--muted)}
+.tip-t{margin:6px 0 12px;font-size:.95rem;line-height:1.6}
+
+.reset-link{margin-top:12px;background:transparent;border:0;color:var(--muted);font-size:.76rem;text-decoration:underline;padding:0;min-height:auto}
+
+/* drill */
+.drill-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.chip{font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);background:rgba(240,180,41,.12);border:1px solid rgba(240,180,41,.3);border-radius:999px;padding:4px 10px}
+.chip.ghost{color:var(--muted);background:var(--panel2);border-color:var(--line);font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:5px;margin:0 0 12px}
+.dot{inline-size:22px;block-size:6px;border-radius:99px;background:var(--line);transition:background .2s}
+.dot.on{background:var(--gold)}
+.dot.ok{background:var(--green)}
+.dot.no{background:var(--red)}
+
+.map-wrap{background:#0f1522;border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:10px}
+.map{display:block;inline-size:100%;block-size:auto;max-block-size:290px;margin-inline:auto}
+
+.legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:2px 0 14px;font-size:.72rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{inline-size:9px;block-size:9px;border-radius:99px;display:inline-block}
+.lg-t{background:var(--gold)}
+.lg-a{background:var(--blue)}
+.lg-e{background:var(--red)}
+
+.q{margin:0 0 12px;font-size:1rem;line-height:1.55;overflow-wrap:anywhere}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;text-align:start;min-height:52px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);color:var(--ink);font-size:.9rem;line-height:1.45;font-weight:600;overflow-wrap:anywhere}
+.opt .k{flex:0 0 auto;display:grid;place-items:center;inline-size:24px;block-size:24px;border-radius:8px;background:#0f1522;border:1px solid var(--line);font-size:.75rem;font-weight:800;color:var(--muted)}
+.opt.right{border-color:var(--green);background:rgba(34,197,94,.12)}
+.opt.right .k{background:var(--green);color:#04240f;border-color:var(--green)}
+.opt.wrong{border-color:var(--red);background:rgba(239,68,68,.1)}
+.opt.wrong .k{background:var(--red);color:#2a0606;border-color:var(--red)}
+.opt:disabled{opacity:.55}
+.opt.right:disabled,.opt.wrong:disabled{opacity:1}
+
+.explain{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.verdict{font-weight:800;font-size:.86rem;margin-bottom:8px}
+.verdict.ok{color:var(--green)}
+.verdict.no{color:var(--red)}
+.why{font-size:.88rem;line-height:1.65;color:#c3cddf;margin-bottom:10px}
+.why b{color:var(--gold)}
+.tip{font-size:.84rem;line-height:1.6;padding:9px 11px;border-inline-start:3px solid var(--gold);background:rgba(240,180,41,.08);border-radius:0 9px 9px 0;color:#f2d79a}
+html[dir="rtl"] .tip{border-radius:9px 0 0 9px}
+.summary{text-align:center}
+.big-score{font-size:2.6rem;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.summary p{color:var(--muted);margin:0 0 14px}
+
+/* learn */
+.section-title{font-size:1.24rem;margin:0 0 6px}
+.section-intro{color:var(--muted);font-size:.87rem;line-height:1.65;margin:0}
+.lvl{margin:16px 4px 8px;font-size:.74rem;letter-spacing:.06em;color:var(--gold);text-transform:uppercase;font-weight:800}
+.lesson{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:11px;box-shadow:var(--shadow);animation:fade .35s ease-out both}
+.lesson-head{display:flex;gap:11px;align-items:flex-start}
+.lesson-num{flex:0 0 auto;display:grid;place-items:center;inline-size:30px;block-size:30px;border-radius:9px;background:rgba(240,180,41,.14);color:var(--gold);font-weight:800;font-size:.85rem}
+.lesson-head>div:last-child{min-inline-size:0}
+.lesson h3{font-size:1.02rem;margin:4px 0 7px;line-height:1.4;overflow-wrap:anywhere}
+.lesson p{margin:0 0 9px;font-size:.9rem;line-height:1.7;color:#b9c4d6;overflow-wrap:anywhere}
+.practice{margin-top:11px;border:0;background:transparent;color:var(--gold);padding:0;font-weight:800;font-size:.86rem}
+.done-badge{display:inline-block;margin-inline-start:6px;font-size:.7rem;font-weight:800;color:#04240f;background:var(--green);border-radius:6px;padding:1px 6px;vertical-align:middle}
+
+/* tabbar */
+.tabbar{position:fixed;inset-inline:0;inset-block-end:0;z-index:20;display:flex;justify-content:center;gap:6px;
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:rgba(13,17,25,.92);
+  border-top:1px solid var(--line);backdrop-filter:blur(14px)}
+.tabbar button{flex:1 1 0;max-width:220px;min-height:48px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-weight:700;font-size:.86rem;padding:0 6px}
+.tabbar button.active{background:linear-gradient(135deg,#f0b429,#e08a1e);color:#1a1206}
+
+/* splash */
+.splash{position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:24px;overflow:auto;
+  background:radial-gradient(circle at 20% 10%,#1b2743 0,transparent 30rem),radial-gradient(circle at 90% 90%,#2a2118 0,transparent 28rem),var(--bg);
+  transition:opacity .4s,visibility .4s}
+.splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-inner{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;max-inline-size:100%}
+.splash-logo{inline-size:104px;block-size:104px;margin-bottom:8px;filter:drop-shadow(0 18px 30px rgba(240,180,41,.25));animation:float 2.4s ease-in-out infinite}
+.splash-logo svg{display:block;inline-size:100%;block-size:100%}
+.splash h2{margin:0;font-size:1.45rem;overflow-wrap:anywhere}
+.splash p{margin:0;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+.track{inline-size:170px;block-size:3px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:14px}
+.track i{display:block;block-size:100%;inline-size:45%;border-radius:inherit;background:linear-gradient(90deg,#f0b429,#e08a1e,#f0b429);animation:slide 1.1s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+html[dir="rtl"] .track i{animation-direction:reverse}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 96 96" aria-hidden="true">
+          <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f0b429"/><stop offset="1" stop-color="#c2410c"/>
+          </linearGradient></defs>
+          <rect x="2" y="2" width="92" height="92" rx="24" fill="#151b27" stroke="url(#g1)" stroke-width="3"/>
+          <path d="M26 68 L48 22 L70 68 Z" fill="none" stroke="url(#g1)" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M36 58 H60" stroke="url(#g1)" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="48" cy="22" r="5" fill="#4ea1ff"/>
+        </svg>
+      </div>
+      <div><h1 data-i18n="app"></h1><div class="subtitle" data-i18n="tag"></div></div>
+    </div>
+    <div class="hdr-btns">
+      <button class="icon-btn" id="fsBtn" type="button" aria-label="Text size">Aa</button>
+      <button class="icon-btn" id="langBtn" type="button"></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="view active" id="homeView"></section>
+    <section class="view" id="drillView"></section>
+    <section class="view" id="learnView"></section>
+  </main>
+</div>
+
+<nav class="tabbar">
+  <button id="tabHome" class="active" type="button" data-i18n="home"></button>
+  <button id="tabDrill" type="button" data-i18n="drill"></button>
+  <button id="tabLearn" type="button" data-i18n="learn"></button>
+</nav>
+
+<div class="splash" id="splash" role="status">
+  <div class="splash-inner">
+    <div class="splash-logo" id="splashLogo"></div>
+    <h2 data-i18n="app"></h2>
+    <p data-i18n="tag"></p>
+    <div class="track"><i></i></div>
+    <p id="ldMsg" style="margin-top:14px"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+"use strict";
+
+/* ============ helpers ============ */
+var $  = function (s) { return document.querySelector(s); };
+var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+var pick = function (a) { return a[L === "ar" ? 0 : 1]; };
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.random() * (i + 1) | 0, t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function lsGet(k, fb) { try { var v = localStorage.getItem(k); return v === null ? fb : v; } catch (e) { return fb; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+var L = lsGet("ra.lang", "ar") === "en" ? "en" : "ar";
+var T = function (k) { return STR[L][k]; };
+
+/* ============ strings ============ */
+var STR = {
+  ar: {
+    app: "أكاديمية الشق", tag: "تعلّم هونر أوف كينجز باللعب",
+    home: "الرئيسية", drill: "تدرّب", learn: "تعلّم",
+    greet: ["صباح الخير", "طاب يومك", "مساء الخير"], sub: "جاهز لجلسة تدريب سريعة؟",
+    start: "ابدأ تدريباً", startDrill: "تدرّب الآن",
+    hStats: "تقدّمك", sDrills: "سيناريوهات", sAcc: "دقة القرار", sStreak: "أفضل سلسلة", sDay: "أيام متتالية",
+    hTip: "نصيحة اليوم", tipNext: "نصيحة أخرى",
+    hLearn: "تعلّم الشق", learnIntro: "ثمانية دروس من المبتدئ إلى المتقدم. كل درس ينتهي بتدريب على سيناريو حقيقي من المباراة.",
+    kLvl: ["مبتدئ", "متوسط", "متقدم"], practice: "تدرّب على هذا الدرس ←",
+    lvl: "الدرس", correct: "قرار صحيح", wrong: "قرار خاطئ", why: "لماذا؟",
+    next: "التالي", again: "من جديد", back: "الرئيسية", done: "أحسنت! انتهت الجلسة",
+    mapAlt: "خريطة الشق", none: "لا يوجد سيناريو بعد", ld: "جارٍ تجهيز الساحة…",
+    legT: "الغول", legO: "المانح", legA: "قاعدتك", legE: "قاعدة العدو",
+    reset: "إعادة تعيين التقدم", confirmReset: "هل تريد مسح كل التقدم؟", cleared: "تمت إعادة التعيين"
+  },
+  en: {
+    app: "Rift Academy", tag: "Learn Honor of Kings by playing",
+    home: "Home", drill: "Drill", learn: "Learn",
+    greet: ["Good morning", "Good afternoon", "Good evening"], sub: "Ready for a quick drill?",
+    start: "Start a drill", startDrill: "Drill now",
+    hStats: "Your progress", sDrills: "Scenarios", sAcc: "Decision accuracy", sStreak: "Best streak", sDay: "Day streak",
+    hTip: "Tip of the day", tipNext: "Another tip",
+    hLearn: "Learn the Rift", learnIntro: "Eight lessons from beginner to advanced. Every lesson ends with a drill built from a real match scenario.",
+    kLvl: ["Beginner", "Intermediate", "Advanced"], practice: "Practice this lesson →",
+    lvl: "Lesson", correct: "Correct call", wrong: "Wrong call", why: "Why?",
+    next: "Next", again: "Play again", back: "Home", done: "Nice work! Session complete",
+    mapAlt: "Rift map", none: "No scenarios yet", ld: "Preparing the arena…",
+    legT: "Tyrant", legO: "Overlord", legA: "Your base", legE: "Enemy base",
+    reset: "Reset progress", confirmReset: "Clear all progress?", cleared: "Progress cleared"
+  }
+};
+
+/* ============ lessons ============ */
+var LESSONS = [
+  { id: 1, lvl: 0,
+    t: ["الأدوار والمسارات", "Roles and lanes"],
+    d: ["كل بطل له مكان طبيعي: الرامي والدعم في مسار الزراعة، الساحر في الوسط، المقاتل في مسار الصدام، والصياد في الغابة. اللعب في المكان الخطأ يعني خسارة ذهب وخبرة لا تُعوَّض.",
+        "Every hero has a natural home: marksman and support in the farm lane, mage mid, fighter in the clash lane, jungler in the jungle. Playing out of position quietly bleeds gold and XP you never get back."],
+    tip: ["لو غيّرت مسارك بلا سبب واضح، فأنت تخسر — حتى لو لم تمت.",
+          "If you leave your lane without a concrete reason, you are losing — even if you never die."] },
+
+  { id: 2, lvl: 0,
+    t: ["الذهب والخبرة", "Gold and XP"],
+    d: ["الموجة هي مصدر دخلك الأساسي. آخر ضربة على الوحدة تمنح ذهباً إضافياً، ومشاركة الدعم في الذهب تؤخر أول قطعة للرامي — وهذا فارق حقيقي في الدقائق الأولى.",
+        "The minion wave is your main income. The last hit on a minion grants bonus gold, and a support soaking that gold delays the marksman's first item — a real difference in the early game."],
+    tip: ["في أول خمس دقائق، فارق ثلاثين ذهباً يساوي قطعة صغيرة كاملة.",
+          "In the first five minutes, a thirty-gold lead is a whole minor item."] },
+
+  { id: 3, lvl: 0,
+    t: ["الأهداف", "Objectives"],
+    d: ["الغول يمنح الفريق كله ذهباً وخبرة، والمانح يدفع الموجات ويفتح الخريطة. لا تأخذهما بمزاج: خذهما بعد قتلة، أو عند تفوق عددي، أو عندما يكون الخصم مشغولاً في الطرف الآخر.",
+        "Tyrant gives the whole team gold and XP; Overlord pushes waves and opens the map. Don't take them on a whim — take them after a kill, with a numbers advantage, or while the enemy is stuck on the far side."],
+    tip: ["بعد كل قتلة اسأل: ما الهدف الذي أصبح متاحاً الآن؟",
+          "After every kill ask: which objective just became free?"] },
+
+  { id: 4, lvl: 1,
+    t: ["إدارة الموجات", "Wave management"],
+    d: ["الموجة أداة، لا خلفية. ادفعها لتشتري وقتاً للعودة أو التدوير، وجمّدها قرب برجك لتحرم الخصم من الذهب وتفتح له باب الغزو. الموجة التي لا تملكها لا تقاتل عليها.",
+        "The wave is a tool, not scenery. Push it to buy time for a recall or a rotation; freeze it near your tower to starve the enemy and expose them to ganks. Never fight over a wave you don't own."],
+    tip: ["ادفع ثم ارجع. لا ترجع ثم تدفع.",
+          "Push, then recall. Never recall, then push."] },
+
+  { id: 5, lvl: 1,
+    t: ["الرؤية", "Vision"],
+    d: ["الوردة على مدخل الغابة تكشف الغزو قبل حدوثه، والوردة قرب حفرة الهدف تكشف محاولة سرقته. الرؤية ليست رفاهية — هي ما يحوّل \"لم أرَه قادماً\" إلى \"كنت مستعداً\".",
+        "A ward on the jungle entrance reveals an invade before it lands; a ward near the objective pit reveals a steal attempt. Vision isn't a luxury — it turns \"I didn't see it coming\" into \"I was ready\"."],
+    tip: ["وردة واحدة في المكان الصحيح تساوي قتلة.",
+          "One ward in the right place is worth a kill."] },
+
+  { id: 6, lvl: 1,
+    t: ["التدوير", "Rotations"],
+    d: ["التدوير يعني ترك مسارك لصناعة تفوق عددي في مكان آخر — لكن بشرط: ادفع موجتك أولاً. التدوير بموجة واقفة يعني أنك تخسر مسارك بينما تبحث عن قتلة قد لا تأتي.",
+        "Rotating means leaving your lane to create a numbers advantage elsewhere — but only after you push your wave. Rotating on a standing wave means you lose your lane while chasing a kill that may never come."],
+    tip: ["الدعم الجيد يلعب الخريطة، لا المسار.",
+          "A good support plays the map, not the lane."] },
+
+  { id: 7, lvl: 2,
+    t: ["قتال الفريق", "Team fighting"],
+    d: ["لكل دور توقيت دخول. التانك يفتح، المقاتل يدخل بعد استهلاك مهارات التحكم، والرامي والساحر يستهدفان الخلف من مسافة أمان. من يدخل أولاً بلا سبب يموت أولاً.",
+        "Every role has an entry timing. The tank opens, the fighter enters after the crowd-control is spent, and the marksman and mage target the backline from safety. Whoever enters first without a reason dies first."],
+    tip: ["اقتل من يقتلك، لا من يستطيع تحمّلك.",
+          "Kill what kills you, not what survives you."] },
+
+  { id: 8, lvl: 2,
+    t: ["الإيقاع والمقايضة", "Tempo and trading"],
+    d: ["عندما تخسر شيئاً، اكسب شيئاً آخر. لا يمكنك منع المانح ببطليْن، لكن يمكنك أخذ برج في المسار المقابل. القرار الخاطئ ليس محاولة الإنقاذ — بل محاولة الإنقاذ بلا فرصة.",
+        "When you lose something, win something else. You can't stop Overlord with two heroes, but you can take a tower on the opposite lane. The mistake isn't giving up the objective — it's contesting it with no chance."],
+    tip: ["اسأل دائماً: ما القيمة لكل الفريق، لا لي وحدي؟",
+          "Always ask: what's the value to the whole team, not just to me?"] }
+];
+
+/* ============ scenarios ============ */
+var SC = [
+  { l: 1, z: ["bot", "baseA"],
+    q: ["الفريق يستعد لبداية المباراة. أين مكان الرامي؟",
+        "The team is loading in. Where does the marksman belong?"],
+    o: [["مسار الصدام وحده", "Solo in the clash lane"],
+        ["مسار الزراعة مع الدعم", "Farm lane with the support"],
+        ["الغابة", "The jungle"],
+        ["الوسط مع الساحر", "Mid, next to the mage"]],
+    a: 1,
+    w: ["الرامي يحتاج ذهباً كثيراً وحماية مبكرة. مسار الزراعة مع الدعم يمنحه الاثنين معاً.",
+        "The marksman needs a lot of gold and early protection. The farm lane with a support gives both."],
+    t: ["رامٍ وحده في مسار الصدام يعني موجة كاملة ضائعة كل دقيقة.",
+        "A solo marksman in the clash lane means a full wave lost every minute."] },
+
+  { l: 1, z: ["river", "tyrant", "j1"],
+    q: ["من المسؤول الأول عن بدء الغول وضبط توقيته؟",
+        "Who is primarily responsible for starting Tyrant on time?"],
+    o: [["المقاتل في مسار الصدام", "The fighter in the clash lane"],
+        ["الرامي في مسار الزراعة", "The marksman in the farm lane"],
+        ["الصياد", "The jungler"],
+        ["الساحر في الوسط", "The mage in mid"]],
+    a: 2,
+    w: ["الصياد يتحرك بحرية في الغابة ويملك أسرع طريق إلى أي نقطة في النهر، وهو من يقرأ توقيت الهدف ويجمّع الفريق.",
+        "The jungler moves freely through the jungle and has the fastest route to any river point — they read the objective timer and gather the team."],
+    t: ["الصياد يبدأ الأهداف، والفريق يسانده. ليس العكس.",
+        "The jungler starts objectives and the team backs them up. Not the other way round."] },
+
+  { l: 2, z: ["bot"],
+    q: ["وصلت الموجة وخصمك غائب عن المسار. ماذا تفعل؟",
+        "The wave arrives and your lane opponent is missing. What do you do?"],
+    o: [["أضرب كل وحدة بسرعة", "Hit every minion as fast as possible"],
+        ["أحاول أخذ آخر ضربة لكل وحدة", "Try to last-hit every minion"],
+        ["أعود للقاعدة فوراً", "Recall immediately"],
+        ["أتركها وأذهب للغابة", "Leave it and go into the jungle"]],
+    a: 1,
+    w: ["آخر ضربة تمنح ذهباً إضافياً لكل وحدة. الضرب العشوائي السريع يوزّع الذهب على الخدم بدل جيبك.",
+        "Last-hitting grants bonus gold per minion. Whacking everything quickly hands that gold to your own minions instead of your pocket."],
+    t: ["في الدقائق الأولى، كل وحدة تُهدَر هي ذهب مؤجل.",
+        "In the early minutes, every minion wasted is gold deferred."] },
+
+  { l: 2, z: ["bot"],
+    q: ["الدعم يضرب الموجة باستمرار بجانب الرامي. ما المشكلة؟",
+        "The support keeps hitting the wave next to the marksman. What's wrong?"],
+    o: [["لا مشكلة، هذا واجبه", "Nothing, that's their job"],
+        ["يسرق ذهب الرامي ويؤخر أول قطعة له", "They take the marksman's gold and delay their first item"],
+        ["يبطئ اللعبة فقط", "It only slows the game down"],
+        ["يزيد خبرة الفريق", "It increases the team's XP"]],
+    a: 1,
+    w: ["الرامي يعتمد على ذهب الموجة كلياً. الدعم يأخذ ذهباً يحتاجه غيره ويؤخر أول قطعة، وهو ما يحدد من يفوز بمسار الزراعة.",
+        "The marksman depends entirely on wave gold. The support takes gold someone else needs and delays the first item — which decides who wins the farm lane."],
+    t: ["الدعم يشارك الخبرة، ويترك الذهب للرامي.",
+        "The support shares XP and leaves the gold to the marksman."] },
+
+  { l: 3, z: ["tyrant", "bot", "river"],
+    q: ["قتلت خصمك في مسار الزراعة عند الدقيقة 2:10. الأفضل الآن؟",
+        "You killed your farm-lane opponent at 2:10. Best move now?"],
+    o: [["ادفع البرج وحده", "Push the tower alone"],
+        ["اذهب للغول مع الصياد", "Go to Tyrant with the jungler"],
+        ["ارجع للقاعدة فوراً", "Recall immediately"],
+        ["ابقَ في المسار وانتظر", "Stay in lane and wait"]],
+    a: 1,
+    w: ["قتل الخصم يمنحك تفوقاً عددياً مؤقتاً في النهر. الغول الآن شبه مجاني، وقيمته لكل الفريق أكبر من برج واحد.",
+        "The kill gives you a temporary numbers advantage at the river. Tyrant is nearly free now, and its value to the whole team beats one tower."],
+    t: ["بعد كل قتلة اسأل: ما الهدف الذي أصبح متاحاً الآن؟",
+        "After every kill ask: which objective just became available?"] },
+
+  { l: 3, z: ["overlord", "mid", "baseE"],
+    q: ["المانح سيظهر بعد 20 ثانية، وفريقك كامل والخصم ناقص بطلين.",
+        "Overlord spawns in 20 seconds. Your team is full; the enemy is missing two heroes."],
+    o: [["اذهبوا للمانح الآن", "Take Overlord now"],
+        ["ادفعوا الوسط أولاً", "Push mid first"],
+        ["انتظروا الغول بدلاً منه", "Wait and take Tyrant instead"],
+        ["اهجموا القاعدة", "Siege the base"]],
+    a: 0,
+    w: ["تفوق عددي مباشر على هدف = هدف مجاني. المانح يدفع الموجات في كل المسارات ويصنع ضغطاً لا يحتاج مهارة لتحقيقه.",
+        "A direct numbers advantage on an objective means a free objective. Overlord pushes every lane and creates pressure that needs no skill to convert."],
+    t: ["الهدف الذي تأخذه بلا مقاومة لا يحتاج مهارة — يحتاج قراراً سريعاً.",
+        "An uncontested objective needs no mechanics — just a fast decision."] },
+
+  { l: 4, z: ["bot", "baseA"],
+    q: ["تريد العودة للقاعدة لشراء قطعة، والموجة في منتصف المسار.",
+        "You want to recall to buy an item, and the wave is in the middle of the lane."],
+    o: [["ارجع الآن", "Recall now"],
+        ["ادفع الموجة تحت برج الخصم ثم ارجع", "Push the wave to the enemy tower, then recall"],
+        ["جمّد الموجة وابقَ", "Freeze the wave and stay"],
+        ["اتركها واذهب للغابة", "Leave it and go into the jungle"]],
+    a: 1,
+    w: ["الموجة المدفوعة تصل إلى برج الخصم وتعود نحوك، فتشتري لك وقتاً قبل أن تخسر أي ذهب. الرجوع على موجة واقفة يعني خسارة الموجة كلها.",
+        "A pushed wave crashes into the enemy tower and bounces back, buying you time before you lose any gold. Recalling on a standing wave means losing the whole wave."],
+    t: ["ادفع ثم ارجع. لا ترجع ثم تدفع.",
+        "Push, then recall. Never recall, then push."] },
+
+  { l: 4, z: ["bot", "baseA"],
+    q: ["خصمك يدفع الموجة نحوك باستمرار ويفوقك قوة في هذه المرحلة.",
+        "Your opponent keeps pushing the wave at you and out-trades you at this stage."],
+    o: [["ادفع للخلف بأي ثمن", "Push back at any cost"],
+        ["جمّد الموجة قرب برجك", "Freeze the wave near your tower"],
+        ["اهجم عليه مباشرة", "Attack them directly"],
+        ["اترك المسار نهائياً", "Abandon the lane"]],
+    a: 1,
+    w: ["التجميد قرب برجك يحرمه من الذهب، ويجعله مكشوفاً للصياد، ويبقيك في أمان. أنت لا تحتاج الفوز عليه — تحتاج أن تخسره أقل منه.",
+        "Freezing near your tower starves them of gold, exposes them to ganks, and keeps you safe. You don't need to beat them — you need to lose less than they do."],
+    t: ["لا تقاتل على موجة لا تملكها.",
+        "Never fight over a wave you don't own."] },
+
+  { l: 5, z: ["tyrant", "j1", "j4"],
+    q: ["قبل ظهور الغول بدقيقة. أين الوردة الأهم؟",
+        "One minute before Tyrant spawns. Where is the most important ward?"],
+    o: [["في القاعدة", "At your base"],
+        ["على مدخل الغابة القريب من الهدف", "On the jungle entrance near the objective"],
+        ["تحت برجك", "Under your tower"],
+        ["في مسار الصدام", "In the clash lane"]],
+    a: 1,
+    w: ["الرؤية على المدخل تكشف محاولة الخصم أخذ الهدف قبل وصوله، فترد في الوقت المناسب بدل أن تكتشف الأمر بعد فوات الأوان.",
+        "Vision on the entrance reveals the enemy's attempt before they arrive, so you can respond in time instead of finding out too late."],
+    t: ["الوردة التي تُوضع قبل الهدف بدقيقة تساوي الهدف نفسه.",
+        "The ward placed one minute before an objective is worth the objective."] },
+
+  { l: 5, z: ["mid", "j2"],
+    q: ["الخصم اختفى من مسار الوسط. أفضل رد فوري؟",
+        "Your mid opponent just vanished. Best immediate response?"],
+    o: [["أدفع البرج بسرعة", "Push the tower fast"],
+        ["أحذّر الفريق وأتراجع للجانب الآمن", "Ping the team and step to the safe side"],
+        ["أتبع أثره في الغابة", "Follow their trail into the jungle"],
+        ["أبقى في مكاني بلا حركة", "Stand still where I am"]],
+    a: 1,
+    w: ["الاختفاء يعني تدويراً محتملاً. التحذير يمنع قتلة مجانية في المسارات الأخرى، والتراجع يبقيك خارج نطاق الغزو.",
+        "A disappearance means a possible rotation. The warning prevents free kills in other lanes, and stepping aside keeps you out of invade range."],
+    t: ["الخريطة الصغيرة هي أفضل وردة تملكها.",
+        "The minimap is the best ward you own."] },
+
+  { l: 6, z: ["mid", "bot"],
+    q: ["نظّفت موجتك في الوسط والخصم عاد للقاعدة. ماذا تفعل؟",
+        "You cleared your mid wave and the enemy recalled. What now?"],
+    o: [["أنتظر الموجة التالية", "Wait for the next wave"],
+        ["أتحرك لمسار الزراعة أو الغابة", "Rotate to the farm lane or the jungle"],
+        ["أعود للقاعدة بلا سبب", "Recall for no reason"],
+        ["أهجم البرج وحدي", "Solo-dive the tower"]],
+    a: 1,
+    w: ["لديك نافذة تدوير حقيقية: الخصم مشغول في القاعدة، وأنت حر. التحرك الآن يصنع تفوقاً عددياً في مكان آخر بلا تكلفة.",
+        "You have a real rotation window: the enemy is busy at base and you are free. Moving now creates a numbers advantage elsewhere at no cost."],
+    t: ["ادفع الموجة أولاً، ثم تحرّك. التدوير بموجة واقفة خسارة صافية.",
+        "Push the wave first, then move. Rotating on a standing wave is a net loss."] },
+
+  { l: 6, z: ["mid", "j1", "bot"],
+    q: ["الدعم يبقى بجانب الرامي عشر دقائق دون أي تحرك. النتيجة؟",
+        "The support stays beside the marksman for ten minutes without moving. The result?"],
+    o: [["لا شيء، هذا واجبه", "Nothing, that's their duty"],
+        ["خسارة الرؤية والأهداف وضغط الوسط", "Lost vision, lost objectives, no mid pressure"],
+        ["زيادة ذهب الرامي", "More gold for the marksman"],
+        ["تحسّن دفاع المسار فقط", "Better lane defence only"]],
+    a: 1,
+    w: ["الدعم هو من يفتح الخريطة: رؤية، تدوير، ومساعدة الصياد على الأهداف. البقاء في المسار يحرم الفريق من كل ذلك مقابل حماية لا يحتاجها الرامي طوال الوقت.",
+        "The support is what opens the map: vision, rotations, and helping the jungler on objectives. Parking in lane denies all of that in exchange for protection the marksman doesn't need the whole time."],
+    t: ["الدعم الجيد يلعب الخريطة، لا المسار.",
+        "A good support plays the map, not the lane."] },
+
+  { l: 7, z: ["river", "mid"],
+    q: ["بدأ قتال فريق وأنت الرامي. من تستهدف؟",
+        "A team fight starts and you're the marksman. Who do you target?"],
+    o: [["التانك في المقدمة", "The tank in front"],
+        ["الساحر والرامي في الخلف", "The mage and marksman in the back"],
+        ["من هو أقرب إليّ", "Whoever is closest"],
+        ["الصياد", "The jungler"]],
+    a: 1,
+    w: ["الأهداف الخلفية هي الأخطر وأسرعها سقوطاً. لكن لا تتقدم قبل أن تُستهلك مهارات التحكم — الترتيب هو كل شيء.",
+        "Backline targets are the most dangerous and the fastest to fall. But don't step up before the crowd-control is spent — the order is everything."],
+    t: ["اقتل من يقتلك، لا من يستطيع تحمّلك.",
+        "Kill what kills you, not what survives you."] },
+
+  { l: 7, z: ["river"],
+    q: ["أنت المقاتل. متى تدخل قتال الفريق؟",
+        "You're the fighter. When do you enter the team fight?"],
+    o: [["أول من يدخل", "First one in"],
+        ["بعد استخدام الخصم لمهارات التحكم الرئيسية", "After the enemy spends their key crowd-control"],
+        ["بعد موت التانك", "After the tank dies"],
+        ["لا أدخل أبداً", "Never"]],
+    a: 1,
+    w: ["المقاتل يحتاج نافذة. الدخول بعد استهلاك مهارات الخصم يمنحك أهدافاً بلا رد، ودخولك أولاً يعني استقبال كل شيء.",
+        "A fighter needs a window. Entering after the enemy's cooldowns are spent gives you targets with no answer; entering first means eating everything."],
+    t: ["الداخل الأول يموت أولاً — إلا إذا كان تانكاً.",
+        "The first one in dies first — unless it's the tank."] },
+
+  { l: 8, z: ["overlord", "top"],
+    q: ["خسرتم قتالاً وفقدتم ثلاثة أبطال، والخصم يتجه للمانح.",
+        "You lost a fight and three heroes, and the enemy is heading to Overlord."],
+    o: [["حاولوا منعه بأي ثمن", "Contest it at any cost"],
+        ["نظّفوا الموجات وادفعوا في مسار آخر", "Clear waves and push the opposite lane"],
+        ["اجتمعوا في الوسط", "Group mid"],
+        ["اهجموا الغول بدلاً منه", "Take Tyrant instead"]],
+    a: 1,
+    w: ["لا يمكنك منع المانح ببطلين. المقايضة بموجات وبرج تقلل الخسارة، أما محاولة المنع فتعني خسارة المانح وفريقك معاً.",
+        "You can't stop Overlord with two heroes. Trading waves and a tower limits the damage; contesting means losing Overlord and your team together."],
+    t: ["عندما تخسر شيئاً، اكسب شيئاً آخر في المقابل.",
+        "When you lose something, win something else in return."] },
+
+  { l: 8, z: ["overlord", "top", "mid"],
+    q: ["أمامك خياران: المانح، أو برج في مسار مهجور.",
+        "Two options: Overlord, or a tower in an abandoned lane."],
+    o: [["البرج، لأنه دائم", "The tower, because it's permanent"],
+        ["المانح، لأنه يخدم الفريق كله", "Overlord, because it serves the whole team"],
+        ["لا شيء، انتظروا", "Neither, just wait"],
+        ["قسّموا الفريق بينهما", "Split the team between both"]],
+    a: 1,
+    w: ["المانح يمنح ذهباً وخبرة لكل الفريق ويفتح الخريطة. البرج يأتي تالياً بالضغط الناتج — لكن تقسيم الفريق يخسرك الاثنين.",
+        "Overlord gives gold and XP to the whole team and opens the map. The tower follows from the pressure — but splitting the team loses you both."],
+    t: ["اسأل دائماً: ما القيمة لكل الفريق، لا لي وحدي؟",
+        "Always ask: what's the value to the whole team, not just to me?"] }
+];
+
+/* ============ tips ============ */
+var TIPS = {
+  ar: ["ابدأ بتعلّم دور واحد وأتقنه. اللاعب المتقن لدور واحد يتقدم أسرع من لاعب يعرف كل شيء سطحياً.",
+       "بعد كل مباراة، اسأل نفسك سؤالاً واحداً: ما القرار الذي غيّر مسار المباراة؟",
+       "لا تلاحق قتلة بلا سبب. القتلة وسيلة للهدف، لا هدف بحد ذاتها.",
+       "الخريطة الصغيرة تستحق نظرة كل ثلاث ثوانٍ. من يراها أكثر، يموت أقل.",
+       "عندما تتقدم في النقاط، لا تقاتل بلا هدف. اجعل الخصم هو من يخاطر.",
+       "التمرين على سيناريوهات قصيرة يومياً أنفع من ثلاث ساعات متصلة في الأسبوع.",
+       "اختر بطلين أو ثلاثة وأتقنهم. انتشار الأبطال يبدو جيداً ويصنع لاعباً متوسطاً.",
+       "التسجيل ومشاهدة مبارياتك يعلّمك أكثر من مشاهدة المحترفين.",
+       "كل موت هو معلومة. اكتب سبب الموت في سطر واحد قبل أن تلعب مرة أخرى.",
+       "التواصل القصير الواضح يفوز بأهداف أكثر من أي مهارة فردية."],
+  en: ["Learn one role deeply first. A specialist climbs faster than a player who knows everything shallowly.",
+       "After each match ask one question: which decision changed the game?",
+       "Don't chase kills for their own sake. Kills are a means to an objective, not the objective.",
+       "The minimap deserves a glance every three seconds. Whoever checks it more, dies less.",
+       "When you're ahead, don't fight without a reason. Make the enemy be the one taking risks.",
+       "Short daily scenario practice beats one three-hour session a week.",
+       "Pick two or three heroes and master them. A wide hero pool looks good and produces an average player.",
+       "Recording and reviewing your own matches teaches you more than watching pros.",
+       "Every death is information. Write the reason in one line before you queue again.",
+       "Short, clear comms win more objectives than any individual mechanic."]
+};
+
+/* ============ state ============ */
+var ST = { drills: 0, correct: 0, best: 0, streak: 0, day: 0, last: "", done: [] };
+try {
+  var raw = JSON.parse(lsGet("ra.stats", "null"));
+  if (raw && typeof raw === "object") {
+    ST.drills = raw.drills | 0; ST.correct = raw.correct | 0; ST.best = raw.best | 0;
+    ST.streak = raw.streak | 0; ST.day = raw.day | 0; ST.last = raw.last || "";
+    if (Array.isArray(raw.done)) ST.done = raw.done;
+  }
+} catch (e) {}
+
+var Q = [], qi = 0, curView = "home";
+var tipI = Math.floor(Date.now() / 864e5) % 10;
+
+function saveStats() { lsSet("ra.stats", JSON.stringify(ST)); }
+function dstr(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function touchDay() {
+  var td = dstr(new Date()), yd = dstr(new Date(Date.now() - 864e5));
+  if (ST.last !== td) { ST.day = ST.last === yd ? ST.day + 1 : 1; ST.last = td; saveStats(); }
+}
+
+/* ============ map ============ */
+function mapSVG(zones) {
+  zones = zones || [];
+  var on = function (k) { return zones.indexOf(k) > -1; };
+  var GOLD = "#f0b429", BLUE = "#4ea1ff", RED = "#ef4444";
+  var s = '<svg viewBox="0 0 200 200" class="map" role="img" aria-label="' + T("mapAlt") + '">';
+  s += '<rect x="5" y="5" width="190" height="190" rx="18" fill="#0f1522" stroke="#28313f" stroke-width="2"/>';
+
+  // river band (behind lanes)
+  if (on("river")) {
+    s += '<line x1="34" y1="166" x2="166" y2="34" stroke="rgba(78,161,255,.20)" stroke-width="26" stroke-linecap="round"/>';
+  }
+
+  function lane(d, k) {
+    var a = on(k);
+    return '<path d="' + d + '" fill="none" stroke="' + (a ? GOLD : "rgba(147,160,184,.28)") +
+      '" stroke-width="' + (a ? 8 : 5) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+  s += lane("M 34 166 L 34 34 L 166 34", "top");
+  s += lane("M 34 166 L 166 166 L 166 34", "bot");
+  s += lane("M 34 166 L 166 34", "mid");
+
+  s += '<circle cx="34" cy="166" r="14" fill="' + (on("baseA") ? "rgba(78,161,255,.4)" : "#1b2436") +
+    '" stroke="' + (on("baseA") ? BLUE : "#2f3d55") + '" stroke-width="2"/>';
+  s += '<circle cx="166" cy="34" r="14" fill="' + (on("baseE") ? "rgba(239,68,68,.38)" : "#2a1b22") +
+    '" stroke="' + (on("baseE") ? RED : "#4a2f3a") + '" stroke-width="2"/>';
+
+  function pit(x, y, k, letter) {
+    var a = on(k);
+    return '<circle cx="' + x + '" cy="' + y + '" r="12" fill="' + (a ? "rgba(240,180,41,.28)" : "#1a2233") +
+      '" stroke="' + (a ? GOLD : "#33405a") + '" stroke-width="2"/>' +
+      '<text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="' +
+      (a ? GOLD : "#54627d") + '">' + letter + "</text>";
+  }
+  s += pit(130, 130, "tyrant", "T");
+  s += pit(70, 70, "overlord", "O");
+
+  [[68, 112, "j1"], [132, 88, "j2"], [96, 142, "j3"], [104, 58, "j4"]].forEach(function (c) {
+    var a = on(c[2]);
+    s += '<rect x="' + (c[0] - 5) + '" y="' + (c[1] - 5) + '" width="10" height="10" rx="2.5" transform="rotate(45 ' +
+      c[0] + " " + c[1] + ')" fill="' + (a ? GOLD : "#33405a") + '" stroke="' + (a ? GOLD : "#3d4a63") + '" stroke-width="1.5"/>';
+  });
+  s += "</svg>";
+  return s;
+}
+
+/* ============ views ============ */
+function renderHome() {
+  var h = new Date().getHours();
+  var greet = T("greet")[h < 12 ? 0 : h < 18 ? 1 : 2];
+  var acc = ST.drills ? Math.round(ST.correct / ST.drills * 100) : 0;
+  var html = "";
+
+  html += '<div class="panel hero"><h2 class="hero-t">' + greet + "</h2><p>" + T("sub") + "</p>" +
+          '<button class="primary big" data-go="drill" type="button">' + T("start") + "</button></div>";
+
+  html += '<div class="panel"><h3 class="sec">' + T("hStats") + '</h3><div class="stats">' +
+    [["" + ST.drills, "sDrills"], [acc + "%", "sAcc"], ["" + ST.best, "sStreak"], ["" + ST.day, "sDay"]]
+      .map(function (x) { return '<div class="stat"><b>' + x[0] + "</b><span>" + T(x[1]) + "</span></div>"; })
+      .join("") + "</div>" +
+    '<button class="reset-link" data-reset type="button">' + T("reset") + "</button></div>";
+
+  html += '<div class="panel"><h3 class="sec">' + T("hTip") + '</h3><p class="tip-t">' + TIPS[L][tipI] + "</p>" +
+    '<div class="row2"><button data-tip type="button">' + T("tipNext") + "</button>" +
+    '<button data-go="learn" type="button">' + T("learn") + "</button></div></div>";
+
+  $("#homeView").innerHTML = html;
+}
+
+function renderDrill() {
+  var v = $("#drillView");
+
+  if (!Q.length) {
+    v.innerHTML = '<div class="panel"><p class="muted">' + T("none") + "</p>" +
+      '<button class="primary big" data-go="drill" type="button">' + T("startDrill") + "</button></div>";
+    return;
+  }
+
+  if (qi >= Q.length) {
+    var right = Q.filter(function (s) { return s.pick === s.a; }).length;
+    v.innerHTML = '<div class="panel summary"><div class="big-score">' + right + "/" + Q.length + "</div>" +
+      "<p>" + T("done") + '</p><div class="row2"><button class="primary" data-again type="button">' + T("again") +
+      '</button><button data-go="home" type="button">' + T("back") + "</button></div></div>";
+    return;
+  }
+
+  var s = Q[qi];
+  var h = '<div class="panel">';
+  h += '<div class="drill-top"><span class="chip">' + T("lvl") + " " + s.l + "</span>" +
+       '<span class="chip ghost">' + (qi + 1) + "/" + Q.length + "</span></div>";
+
+  // progress dots
+  h += '<div class="dots" aria-hidden="true">' + Q.map(function (q, i) {
+    var c = "dot";
+    if (q.pick !== null) c += q.pick === q.a ? " ok" : " no";
+    else if (i === qi) c += " on";
+    return '<span class="' + c + '"></span>';
+  }).join("") + "</div>";
+
+  h += '<div class="map-wrap">' + mapSVG(s.z) + "</div>";
+  h += '<div class="legend">' +
+       '<span><i class="lg-t"></i>' + T("legT") + "</span>" +
+       '<span><i class="lg-t"></i>' + T("legO") + "</span>" +
+       '<span><i class="lg-a"></i>' + T("legA") + "</span>" +
+       '<span><i class="lg-e"></i>' + T("legE") + "</span>" +
+       "</div>";
+
+  h += '<h3 class="q">' + pick(s.q) + "</h3>";
+  h += '<div class="opts">';
+  s.o.forEach(function (o, i) {
+    var cls = "opt";
+    if (s.pick !== null) {
+      if (i === s.a) cls += " right";
+      else if (i === s.pick) cls += " wrong";
+    }
+    h += '<button class="' + cls + '" type="button" data-opt="' + i + '"' + (s.pick !== null ? " disabled" : "") +
+         '><span class="k">' + (i + 1) + "</span>" + pick(o) + "</button>";
+  });
+  h += "</div>";
+
+  if (s.pick !== null) {
+    h += '<div class="explain">';
+    h += s.pick === s.a
+      ? '<div class="verdict ok" role="status">✔ ' + T("correct") + "</div>"
+      : '<div class="verdict no" role="status">✖ ' + T("wrong") + "</div>";
+    h += '<div class="why"><b>' + T("why") + "</b> " + pick(s.w) + "</div>";
+    h += '<div class="tip">' + pick(s.t) + "</div></div>";
+    h += '<button class="primary big" data-next type="button">' +
+         (qi === Q.length - 1 ? T("done") : T("next")) + "</button>";
+  }
+
+  h += "</div>";
+  v.innerHTML = h;
+}
+
+function renderLearn() {
+  var h = '<div class="panel"><h2 class="section-title">' + T("hLearn") + "</h2>" +
+          '<p class="section-intro">' + T("learnIntro") + "</p></div>";
+
+  [0, 1, 2].forEach(function (g) {
+    h += '<h3 class="lvl">' + T("kLvl")[g] + "</h3>";
+    LESSONS.filter(function (x) { return x.lvl === g; }).forEach(function (ls) {
+      var done = ST.done.indexOf(ls.id) > -1;
+      h += '<article class="lesson"><div class="lesson-head">' +
+        '<div class="lesson-num">' + ls.id + "</div>" +
+        "<div><h3>" + pick(ls.t) + (done ? '<span class="done-badge">✓</span>' : "") + "</h3>" +
+        "<p>" + pick(ls.d) + "</p>" +
+        '<div class="tip">' + pick(ls.tip) + "</div>" +
+        '<button class="practice" type="button" data-lesson="' + ls.id + '">' + T("practice") + "</button>" +
+        "</div></div></article>";
+    });
+  });
+
+  $("#learnView").innerHTML = h;
+}
+
+function refresh() {
+  if (curView === "home") renderHome();
+  else if (curView === "drill") renderDrill();
+  else if (curView === "learn") renderLearn();
+}
+
+/* ============ drill engine ============ */
+function startDrill(lesson) {
+  var pool = SC.filter(function (s) { return !lesson || s.l === lesson; });
+  Q = shuffle(pool.map(function (s) {
+    return { l: s.l, z: s.z, q: s.q, o: s.o, a: s.a, w: s.w, t: s.t, pick: null };
+  })).slice(0, lesson ? 3 : 5);
+  qi = 0;
+  renderDrill();
+}
+
+function answer(i) {
+  var s = Q[qi];
+  if (!s || s.pick !== null) return;
+  s.pick = i;
+  ST.drills++;
+  if (i === s.a) {
+    ST.correct++; ST.streak++;
+    if (ST.streak > ST.best) ST.best = ST.streak;
+    if (ST.done.indexOf(s.l) < 0) ST.done.push(s.l);
+  } else {
+    ST.streak = 0;
+  }
+  saveStats();
+  renderDrill();
+}
+
+/* ============ navigation ============ */
+function tab(v) {
+  curView = v;
+  $("#homeView").className  = "view" + (v === "home"  ? " active" : "");
+  $("#drillView").className = "view" + (v === "drill" ? " active" : "");
+  $("#learnView").className = "view" + (v === "learn" ? " active" : "");
+  $("#tabHome").className   = v === "home"  ? "active" : "";
+  $("#tabDrill").className  = v === "drill" ? "active" : "";
+  $("#tabLearn").className  = v === "learn" ? "active" : "";
+  refresh();
+  window.scrollTo(0, 0);
+}
+
+/* ============ i18n ============ */
+function applyLang() {
+  var d = document.documentElement;
+  d.lang = L;
+  d.dir = L === "ar" ? "rtl" : "ltr";
+
+  $$("[data-i18n]").forEach(function (e) {
+    e.textContent = T(e.getAttribute("data-i18n"));
+  });
+  $("#langBtn").textContent = L === "ar" ? "English" : "العربية";
+
+  // Splash may already be removed — guard it.
+  var ld = $("#ldMsg");
+  if (ld) ld.textContent = T("ld");
+
+  // Re-render the active view (and the others, so tab switches are consistent).
+  renderHome();
+  renderDrill();
+  renderLearn();
+}
+
+/* ============ text size ============ */
+var fsI = Math.min(3, Math.max(0, +lsGet("ra.fs", 0) | 0));
+function applyFs() {
+  document.documentElement.style.fontSize = [100, 112, 125, 140][fsI] + "%";
+  $("#fsBtn").textContent = "Aa" + "+".repeat(fsI);
+  lsSet("ra.fs", fsI);
+}
+
+/* ============ events ============ */
+document.addEventListener("click", function (e) {
+  var el;
+
+  if ((el = e.target.closest("[data-go]"))) {
+    var go = el.getAttribute("data-go");
+    if (go === "drill") { tab("drill"); startDrill(0); }
+    else tab(go);
+    return;
+  }
+  if ((el = e.target.closest("[data-tip]"))) {
+    tipI = (tipI + 1) % 10;
+    renderHome();
+    return;
+  }
+  if ((el = e.target.closest("[data-reset]"))) {
+    if (window.confirm(T("confirmReset"))) {
+      ST = { drills: 0, correct: 0, best: 0, streak: 0, day: 0, last: "", done: [] };
+      saveStats();
+      renderHome();
+      renderLearn();
+    }
+    return;
+  }
+  if ((el = e.target.closest("[data-lesson]"))) {
+    tab("drill");
+    startDrill(+el.getAttribute("data-lesson"));
+    return;
+  }
+  if ((el = e.target.closest("[data-opt]"))) {
+    answer(+el.getAttribute("data-opt"));
+    return;
+  }
+  if ((el = e.target.closest("[data-next]"))) {
+    qi++;
+    renderDrill();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if ((el = e.target.closest("[data-again]"))) {
+    startDrill(0);
+    window.scrollTo(0, 0);
+    return;
+  }
+});
+
+$("#tabHome").onclick  = function () { tab("home"); };
+$("#tabDrill").onclick = function () { tab("drill"); if (!Q.length) startDrill(0); };
+$("#tabLearn").onclick = function () { tab("learn"); };
+
+$("#langBtn").onclick = function () {
+  L = L === "ar" ? "en" : "ar";
+  lsSet("ra.lang", L);
+  try { applyLang(); } catch (err) { console.error("lang switch failed:", err); }
+};
+
+$("#fsBtn").onclick = function () { fsI = (fsI + 1) % 4; applyFs(); };
+
+document.addEventListener("keydown", function (e) {
+  if (curView !== "drill") return;
+  if (e.key >= "1" && e.key <= "4" && Q[qi] && Q[qi].pick === null) answer(+e.key - 1);
+  if (e.key === "Enter" && Q[qi] && Q[qi].pick !== null) { qi++; renderDrill(); window.scrollTo(0, 0); }
+});
+
+/* ============ boot ============ */
+$("#splashLogo").innerHTML = $(".brand-logo").innerHTML;
+applyFs();
+touchDay();
+applyLang();
+tab("home");
+
+var sp = $("#splash");
+if (sp) {
+  setTimeout(function () {
+    sp.classList.add("hide");
+    setTimeout(function () { if (sp.parentNode) sp.remove(); }, 500);
+  }, 1900);
+  sp.onclick = function () {
+    sp.classList.add("hide");
+    setTimeout(function () { if (sp.parentNode) sp.remove(); }, 500);
+  };
+}
+
+})();
+</script>
+</body>
+</html>
